@@ -1,0 +1,5 @@
+- Narration is spoken Nepali in Devanagari, with everyday English tech words left in Latin script (phone, app, network, password). Do not transliterate those words and do not translate them into stiff Nepali.
+- Short sentences someone would say out loud. Polite "तपाईं" form.
+- End a sentence with "।", or with "." when its last word is English.
+- Write amounts as "रु. 500" and percentages as "30%". The voice stage reads numbers aloud correctly. Wrap a number in {{n:2028}} only when it must be read digit-for-digit as written.
+- on_screen text and diagram labels are short English, two to five words.

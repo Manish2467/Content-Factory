@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Factory</title>
+<style>
+@font-face{font-family:Mukta;font-weight:400;src:url(/font/mukta-devanagari-400-normal.woff2);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Mukta;font-weight:400;src:url(/font/mukta-latin-400-normal.woff2);unicode-range:U+0-2FF,U+2000-200B,U+200E-206F}
+@font-face{font-family:Mukta;font-weight:600;src:url(/font/mukta-devanagari-600-normal.woff2);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Mukta;font-weight:600;src:url(/font/mukta-latin-600-normal.woff2);unicode-range:U+0-2FF,U+2000-200B,U+200E-206F}
+:root{--bg:#eef2f7;--panel:#fff;--ink:#121a33;--soft:#5a6480;--line:#d5dce8;--main:#1c2756;--on:#fff;--mark:#ffb81c;--good:#127a4b;--warn:#8a5a00;--bad:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1020;--panel:#151b33;--ink:#eef1fa;--soft:#a2acc8;--line:#2a3357;--main:#ffb81c;--on:#10162f;--good:#6fdca8;--warn:#ffcf70;--bad:#ff9b92;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Mukta,system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1{font-size:22px;font-weight:600}h2{font-size:26px;line-height:1.25;font-weight:600}h3{font-size:17px;font-weight:600}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--soft)}button.main{background:var(--main);color:var(--on);border-color:var(--main)}button.bad{color:var(--bad)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.shot{padding:10px 0;border-top:1px solid var(--line)}.shot .row+.row{margin-top:6px}.shot label{flex:1 1 200px;font-size:14px}.shot button{padding:7px 12px}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;align-items:flex-start}.thumb{margin:0;width:112px;font-size:14px}.thumb img{display:block;width:112px;height:84px;object-fit:cover;border-radius:10px}.thumb figcaption{margin:4px 0;overflow-wrap:anywhere}.thumb button{padding:4px 10px;font-size:14px}.what{padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+.mine{display:block;margin-top:6px;font-size:14px;text-decoration:underline;cursor:pointer}.mine input{position:absolute;width:1px;height:1px;padding:0;opacity:0}.mine:focus-within{outline:3px solid var(--mark)}
+select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}input[type=file]{padding:8px}
+input,textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}textarea{resize:vertical;min-height:84px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+header span{color:var(--soft)}header .cost{margin-left:auto}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:calc(100vh - 66px)}
+aside{padding:20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:20px}
+main{padding:28px 32px 60px;min-width:0}
+form{display:grid;gap:8px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.list{display:grid;gap:6px}
+.item{display:block;width:100%;text-align:left;padding:10px 12px;font-weight:400;border-color:transparent;background:transparent;border-radius:10px}
+.item:hover{background:var(--panel)}.item[aria-current=true]{background:var(--panel);border-color:var(--line)}
+.item b{display:block;font-weight:600;line-height:1.3}.item small{color:var(--soft);font-size:14px}.item.you small{color:var(--warn);font-weight:600}.item.failed small{color:var(--bad)}
+.stage{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:32px;margin-top:22px;align-items:start}
+video,img.cover{display:block;width:100%;aspect-ratio:9/16;border-radius:16px;background:#10162f;object-fit:cover}
+.media{display:grid;gap:14px}img.cover{max-width:150px}
+section{margin-top:28px}.scene{display:grid;grid-template-columns:30px 1fr;gap:4px 10px;padding:14px 0;border-top:1px solid var(--line)}
+.scene .n{color:var(--soft);font-weight:600}.scene p{font-size:18px}.scene small,.muted{color:var(--soft);font-size:14px}
+ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.checks li{display:grid;grid-template-columns:70px 120px 1fr;gap:8px}.pass{color:var(--good)}.warn{color:var(--warn)}.fail{color:var(--bad)}.pass,.warn,.fail{font-weight:600}
+.note{margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.cap{margin-top:12px}.cap textarea{min-height:110px}.cap .row{justify-content:space-between;margin-bottom:4px;text-transform:capitalize}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:8px 0 0}a{color:inherit}summary{cursor:pointer;font-weight:600}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;max-width:min(560px,90vw);padding:12px 18px;border-radius:12px;background:var(--ink);color:var(--bg);visibility:hidden}#toast.on{visibility:visible}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}.stage{grid-template-columns:minmax(0,1fr)}.media{max-width:320px}.checks li{grid-template-columns:60px 1fr}.checks li span:last-child{grid-column:2}}
+</style>
+</head>
+<body>
+<header><h1 id="name">Content Factory</h1><span id="handle"></span><span class="cost" id="cost"></span></header>
+<datalist id="names"></datalist>
+<div class="app">
+  <aside>
+    <form id="new"><label for="q"><h3>New reel</h3></label><textarea id="q" placeholder="Type a question, or a word to search topics" maxlength="140"></textarea>
+      <label class="row">Language <select id="lang"><option value="ne">Nepali</option><option value="en">English</option></select></label>
+      <label class="row">Video style <select id="qstyle"></select></label>
+      <label class="row" for="qname">Name on the video</label><input id="qname" list="names" maxlength="40" placeholder="Empty for no name" autocomplete="off">
+      <div class="row"><button class="main" type="submit">Write script</button><button type="button" id="ideas">Show ideas</button><button type="button" id="demo">Run sample demo</button></div><p class="note warn" id="missing" hidden style="margin:4px 0 0"></p></form>
+    <div class="list" id="ideaList"></div>
+    <details id="ownBox"><summary>Use my own script or recording</summary><form id="own" style="margin-top:10px">
+      <label for="ot">Title <span class="muted">(optional)</span></label><input id="ot" maxlength="100">
+      <label for="oa">Your recording <span class="muted">(optional, up to 3 minutes)</span></label><input type="file" id="oa" accept="audio/*,video/*">
+      <label for="os" id="osl">Script, in Nepali or English</label><textarea id="os" rows="9" maxlength="12000" aria-describedby="ohint"></textarea>
+      <p class="muted" id="ohint">Leave an empty line between scenes. Your words are used exactly as written.</p>
+      <label class="row">Video style <select id="ostyle"></select></label>
+      <label class="row" for="oname">Name on the video</label><input id="oname" list="names" maxlength="40" placeholder="Empty for no name" autocomplete="off">
+      <label class="row" id="dressRow" hidden><input type="checkbox" id="dress" checked style="width:auto"> Let AI choose visuals and captions</label>
+      <div class="row"><button class="main" type="submit">Use this script</button><span class="muted" id="count"></span></div></form></details>
+    <div><h3>Reels</h3><div class="list" id="jobs" style="margin-top:8px"></div></div>
+    <details id="setupBox"><summary>Setup</summary><ul id="setup"></ul></details>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="toast" role="status"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+// Builds elements with text only, so nothing from a script or web page can run here.
+const h = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k in e && k !== 'list' ? (e[k] = v) : e.setAttribute(k, v); e.append(...kids.flat(3).filter((x) => x !== null && x !== undefined && x !== false)); return e; };
+const STATUS = { scripting: 'Writing the script', script_review: 'Script waiting for you', producing: 'Making the video', final_review: 'Video waiting for you', ready_to_post: 'Ready to post', posting: 'Posting', posted: 'Posted', rejected: 'Rejected', failed: 'Stopped with an error' };
+const WAITING = ['script_review', 'final_review'];
+let current = location.hash.slice(1), last = '', editing = false, toastTimer;
+function toast(text) { $('#toast').textContent = text; $('#toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 5000); }
+async function call(path, data) {
+  const r = await fetch(path, data ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) } : {});
+  const j = await r.json(); if (!r.ok) throw new Error(j.error); return j;
+}
+const tryIt = (fn) => async (e) => { const b = e?.currentTarget; if (b?.tagName === 'BUTTON') b.disabled = true; try { await fn(); } catch (x) { toast(x.message || 'The dashboard has stopped. Start it again.'); } finally { if (b?.tagName === 'BUTTON') b.disabled = false; } };
+const open = (id) => { current = id; location.hash = id; editing = false; last = ''; refresh().then(() => { if (innerWidth <= 860) $('#main').scrollIntoView({ behavior: 'smooth' }); }).catch(() => {}); };
+const act = (name, args = {}) => tryIt(async () => { await call(`/api/jobs/${current}/${name}`, args); editing = false; last = ''; await refresh(); });
+const make = async (topic) => { const j = await call('/api/jobs', { language: $('#lang').value, style: $('#qstyle').value, brand: $('#qname').value, ...topic }); $('#q').value = ''; $('#ideaList').replaceChildren(); open(j.id); };
+async function showIdeas() {
+  const q = $('#q').value.trim(), list = await call('/api/ideas' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  $('#ideaList').replaceChildren(...(list.length ? list.map((t) => h('button', { className: 'item', onclick: tryIt(() => make(t)) }, h('b', {}, t.question), h('small', {}, t.pillar.replaceAll('-', ' ')))) : [h('p', { className: 'muted' }, 'No matching topic. Write it as a question to use it.')]));
+}
+$('#new').onsubmit = (e) => { e.preventDefault(); tryIt(() => make({ question: $('#q').value }))(); };
+const PLAIN = $('#ohint').textContent;
+$('#oa').onchange = () => { const on = $('#oa').files.length; $('#osl').textContent = on ? 'Transcript: exactly what you say' : 'Script, in Nepali or English'; $('#ohint').textContent = on ? 'Write every word you say, in the same order: each word is matched to your voice. Subtitles with times (SRT) also work.' : PLAIN; };
+$('#own').onsubmit = (e) => { e.preventDefault(); const send = $('#own button'); send.disabled = true; tryIt(async () => { let audio = null; const f = $('#oa').files[0];
+  if (f) { toast('Reading your recording'); const r = await fetch('/api/audio', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: f }); const a = await r.json(); if (!r.ok) throw new Error(a.error); audio = a.audio; }
+  const j = await call('/api/own', { audio, title: $('#ot').value, text: $('#os').value, style: $('#ostyle').value, brand: $('#oname').value, dress: !$('#dressRow').hidden && $('#dress').checked }); { const keep = [$('#ostyle').value, $('#oname').value]; $('#own').reset(); [$('#ostyle').value, $('#oname').value] = keep; } $('#oa').onchange(); $('#count').textContent = ''; open(j.id); })().finally(() => (send.disabled = false)); };
+$('#os').oninput = () => { const n = $('#os').value.trim().length; $('#count').textContent = n ? `${n} characters, about ${Math.round(n / 13)} s` : ''; };
+$('#ideas').onclick = tryIt(showIdeas);
+$('#demo').onclick = tryIt(() => { if ($('#q').value.trim()) throw new Error('The demo always uses its built-in QR topic. Use "Write script" for your own.'); return make({ question: 'How does a QR payment know who to pay?', demo: true }); });
+
+let STYLES = {}, SCENES = {}, HANDLE = '';
+const styleOptions = () => Object.entries(STYLES).map(([v, t]) => h('option', { value: v }, t));
+const first = (q) => q.split(';')[0];
+const graphText = (v) => v.data.map((d) => `${d.label}: ${d.value}${v.unit === '%' ? '%' : ''}`).join(', ');
+function visualText(v) {
+  if (v.type === 'app') return `Real images: ${v.name}`;
+  if (v.type === 'message') return `Message: ${v.text}`;
+  if (v.type === 'scene') return `Animation: ${SCENES[v.name] ?? v.name}`;
+  if (v.type === 'scenes') return `Animations: ${v.items.map((t) => t.label || SCENES[t.name]).join(', ')}`;
+  if (v.type === 'photo') return `Photo: ${first(v.query)}`;
+  if (v.type === 'photos') return `Photos: ${v.items.map((t) => t.label || first(t.query)).join(', ')}`;
+  if (v.type === 'stock') return `Stock clip: ${v.query}`;
+  if (v.type === 'icons') return `Icons: ${v.names.join(', ')}`;
+  if (v.type !== 'diagram') return `${v.type}: ${v.path}`;
+  if (v.data) return `${v.style === 'line' ? 'Line' : 'Bar'} graph: ${graphText(v)}`;
+  if (v.style === 'levels') return `Level graph: ${v.on.map((n) => v.items[n]).join(', ')}`;
+  if (v.style === 'range') return `Range graph: ${v.from} to ${v.to} ${v.unit ?? ''}`;
+  return `Diagram, ${v.style}: ${v.items ? v.items.join(' → ') : `${v.from} to ${v.to}${v.suffix ?? ''}`}`;
+}
+// What a scene shows: one row per visual, each starting at the words it belongs to.
+const KINDS = {
+  photo: ['Photo', 'What to look for, in English, e.g. nurse hospital', (v) => first(v.query), (t, old) => (old.type === 'photo' && first(old.query) === t ? old : { type: 'photo', query: t })],
+  app: ['Real app, brand or thing', 'Its name, e.g. Khalti or Honda Activa', (v) => v.name, (t, old) => (old.type === 'app' && old.name === t ? old : { type: 'app', name: t })],
+  message: ['Text message', 'What the message says', (v) => v.text, (t, old) => ({ ...(old.type === 'message' && old.from ? { from: old.from } : {}), type: 'message', text: t.slice(0, 160) })],
+  scene: ['Animation', '', (v) => v.name, (t, old) => (old.type === 'scene' && old.name === t ? old : { type: 'scene', name: t })],
+  bars: ['Bar graph', '2020: 45%, 2024: 80%', graphText, (t) => graph('bars', t)],
+  line: ['Line graph', '2020: 45%, 2022: 60%, 2024: 80%', graphText, (t) => graph('line', t)],
+  icons: ['Icons', 'Icon names, e.g. lock, key', (v) => v.names.join(', '), (t, old) => ({ type: 'icons', names: t.split(',').map((n) => n.trim()).filter(Boolean).slice(0, 4), ...(old.type === 'icons' && old.labels && old.names.join(', ') === t ? { labels: old.labels } : {}) })],
+  stock: ['Stock video', 'English search, e.g. person using phone', (v) => v.query, (t) => ({ type: 'stock', query: t })],
+};
+const kindOf = (v) => (v.data ? v.style : KINDS[v.type] ? v.type : 'keep');
+function graph(style, text) {
+  const data = text.split(/,(?!\d{3}\b)|\n/).map((x) => /^(.*):\s*([\d,.]+)\s*%?\s*$/.exec(x.trim())).filter(Boolean).map((m) => ({ label: m[1].trim().slice(0, 16), value: Number(m[2].replace(/,/g, '')) }));
+  return { type: 'diagram', style, data: data.slice(0, 6), unit: /%/.test(text) ? '%' : '' };
+}
+function shotsEditor(x, i) {
+  const list = x.shots?.length ? x.shots : [{ visual: x.visual }], box = h('div', {});
+  const save = () => { x.shots = list; x.visual = list[0].visual; };
+  const field = 'padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)';
+  const draw = () => box.replaceChildren(...list.map((shot, k) => {
+    const was = shot.visual, kind = kindOf(was), name = `Scene ${i + 1} visual ${k + 1}`;
+    const input = h('input', { 'aria-label': name, style: 'flex:1 1 200px;width:auto', oninput: () => { shot.visual = KINDS[pick.value][3](input.value.trim(), was); save(); } });
+    const places = h('select', { 'aria-label': `${name} animation`, style: `${field};flex:1 1 200px`, onchange: () => { shot.visual = KINDS.scene[3](places.value, was); save(); } }, Object.entries(SCENES).map(([v, label]) => h('option', { value: v }, label)));
+    places.value = was.type === 'scene' ? was.name : 'talk';
+    const show = () => { input.hidden = ['keep', 'scene'].includes(pick.value); places.hidden = pick.value !== 'scene'; if (pick.value === 'keep') { shot.visual = was; return; } input.placeholder = KINDS[pick.value][1]; };
+    const pick = h('select', { 'aria-label': `${name} type`, style: field, onchange: () => { input.value = pick.value === kind ? KINDS[kind]?.[2](was) ?? '' : ''; show(); if (pick.value !== 'keep') shot.visual = pick.value === kind ? was : KINDS[pick.value][3](pick.value === 'scene' ? places.value : '', was); if (pick.value === 'scene') places.value = shot.visual.name; save(); } },
+      kind === 'keep' ? h('option', { value: 'keep' }, visualText(was)) : null, Object.entries(KINDS).map(([v, [label]]) => h('option', { value: v }, label)));
+    pick.value = kind; if (kind !== 'keep') input.value = KINDS[kind][2](was); show();
+    return h('div', { className: 'shot' }, h('div', { className: 'row' }, pick, places, input, list.length > 1 ? h('button', { type: 'button', 'aria-label': `Remove ${name}`, onclick: () => { list.splice(k, 1); delete list[0].on; save(); draw(); } }, 'Remove') : null),
+      h('div', { className: 'row' }, k ? h('label', {}, 'Starts when you say ', h('input', { value: shot.on ?? '', placeholder: 'words copied from the script', oninput: (e) => { shot.on = e.target.value.trim(); save(); } })) : h('small', { className: 'muted', style: 'flex:1 1 200px' }, 'Shown from the start of this scene'),
+        h('label', {}, 'Text on screen ', h('input', { value: shot.label ?? '', maxLength: 40, placeholder: x.on_screen, oninput: (e) => { const t = e.target.value.trim(); if (t) shot.label = t; else delete shot.label; save(); } }))));
+  }), list.length < 14 ? h('button', { type: 'button', style: 'margin-top:8px', onclick: () => { list.push({ on: '', visual: { type: 'photo', query: '' } }); save(); draw(); } }, 'Add a visual') : '');
+  draw(); return box;
+}
+// Rows in the finished scene, with the photo that was found.
+function shotsView(d, x, i) {
+  const list = x.shots?.length ? x.shots : [{ visual: x.visual }], canSwap = d.job.actions.includes('swap');
+  const thumb = (key, label) => { const c = d.clips?.[key]; if (!c || c.missing) return c ? h('div', { className: 'thumb' }, h('small', { className: 'warn' }, `No real picture found: ${label}`), mine(key, label)) : null;
+    return h('figure', { className: 'thumb' }, c.photo || c.app ? h('img', { src: `/media/${d.job.id}/${c.file}`, alt: c.title, loading: 'lazy' }) : h('small', {}, 'Video clip'), h('figcaption', {}, label, c.page ? [' ', h('a', { href: c.page, target: '_blank', rel: 'noreferrer', title: `${c.title}, ${c.by}${c.license ? `, ${c.license}` : ''}` }, c.app ? (c.page.includes('apple.com') ? 'App Store' : 'Wikipedia') : 'source')] : c.own ? ' (yours)' : ''), canSwap ? h('button', { 'aria-label': `Swap picture: ${label}`, onclick: act('swap', { key }) }, 'Swap') : null, mine(key, label)); };
+  const mine = (key, label) => canSwap && h('label', { className: 'mine' }, 'Use my image', h('input', { type: 'file', accept: 'image/*', 'aria-label': `Use my own image for ${label}`, onchange: (e) => { const f = e.target.files[0]; if (f) tryIt(async () => { toast('Adding your image'); const r = await fetch(`/api/image/${d.job.id}`, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: f }); const a = await r.json(); if (!r.ok) throw new Error(a.error); await act('own_picture', { key, image: a.image })(e); })(); } }));
+  return h('div', { className: 'thumbs' }, list.map((s, k) => { const key = x.shots?.length ? `${i}.${k}` : `${i}`, v = s.visual;
+    const pics = v.type === 'photos' ? v.items.map((t, m) => thumb(`${key}.${m}`, t.label || first(t.query))) : ['photo', 'stock', 'app'].includes(v.type) ? [thumb(key, s.label || (v.type === 'app' ? v.name : first(v.query)))] : [];
+    return pics.some(Boolean) ? pics : h('small', { className: 'what' }, visualText(v)); }));
+}
+function scriptView(d) {
+  const { script: s, job } = d;
+  if (editing) {
+    const draft = structuredClone(s);
+    return h('section', {}, h('h3', {}, 'Edit script'),
+      h('label', {}, 'YouTube title', h('input', { value: draft.title, oninput: (e) => (draft.title = e.target.value) })),
+      draft.scenes.map((x, i) => h('div', { className: 'scene' }, h('span', { className: 'n' }, String(i + 1)), h('div', {},
+        h('input', { value: x.on_screen, maxLength: 40, 'aria-label': `Scene ${i + 1} on-screen text`, oninput: (e) => (x.on_screen = e.target.value) }),
+        h('textarea', { value: x.narration, 'aria-label': `Scene ${i + 1} narration`, style: 'margin-top:6px', oninput: (e) => (x.narration = e.target.value) }),
+        shotsEditor(x, i)))),
+      h('div', { className: 'row', style: 'margin-top:12px' }, h('button', { className: 'main', onclick: (e) => act('edit_script', { script: draft })(e) }, 'Save script'), h('button', { onclick: () => { editing = false; last = ''; refresh(); } }, 'Cancel')));
+  }
+  return h('section', {}, h('div', { className: 'row' }, h('h3', {}, 'Script'), h('span', { className: 'muted' }, `${d.chars} characters`)),
+    s.scenes.map((x, i) => h('div', { className: 'scene' }, h('span', { className: 'n' }, String(i + 1)), h('div', {}, h('b', {}, x.on_screen), h('p', {}, d.shown[i]), shotsView(d, x, i)))));
+}
+function buttons(d) {
+  const a = d.job.actions, has = (x) => a.includes(x), out = [];
+  if (has('approve_script')) out.push(...(d.job.audio || (d.voiceReady && !d.job.demo) ? [h('button', { className: 'main', onclick: act('approve_script', d.job.audio ? {} : { macVoice: false }) }, 'Approve and make video')] : [h('button', { className: 'main', onclick: act('approve_script', { macVoice: true }) }, 'Make preview with Mac voice')]), h('button', { onclick: () => { editing = true; last = ''; refresh(); } }, 'Edit'));
+  if (has('approve_video')) out.push(d.qc?.result === 'fail' ? h('button', { className: 'bad', onclick: act('approve_video', { force: true }) }, 'Approve anyway') : h('button', { className: 'main', onclick: act('approve_video') }, 'Approve video'));
+  if (has('retry')) out.push(h('button', { className: 'main', onclick: act('retry') }, 'Try again'));
+  if (has('post_instagram') && d.instagram && !d.job.demo) out.push(h('button', { className: 'main', onclick: (e) => confirm('Post this reel publicly to Instagram now?') && act('post_instagram', { force: Boolean(d.job.posts.instagram) })(e) }, 'Post to Instagram'));
+  if (has('posted') && !d.job.demo) out.push(h('button', { onclick: act('posted') }, 'I posted it'));
+  for (const [name, text] of [['revoice', 'New voice take'], ['match_visuals', 'Match visuals to my words'], ['reclips', 'Find new pictures'], ['rerender', 'Render again'], ['back_to_script', 'Back to script'], ['reopen', 'Reopen']]) {
+    if (has(name) && (name !== 'reclips' || Object.keys(d.clips ?? {}).length)) out.push(h('button', { onclick: act(name) }, text));
+  }
+  if (has('reject')) out.push(h('button', { className: 'bad', onclick: act('reject') }, 'Reject'));
+  const style = has('style') && h('label', { className: 'row' }, 'Video style ', h('select', { onchange: (e) => { const v = e.target.value; e.target.disabled = true; act('style', { style: v })(e).finally(() => { e.target.disabled = false; }); } }, styleOptions()));
+  if (style) { style.querySelector('select').value = d.job.style ?? 'photos'; out.push(style); }
+  if (has('brand')) {
+    const name = h('input', { id: 'vname', value: d.job.brand ?? HANDLE, maxLength: 40, placeholder: 'Empty for no name', list: 'names', autocomplete: 'off', style: 'width:220px' });
+    out.push(h('form', { className: 'row', onsubmit: (e) => { e.preventDefault(); name.blur(); act('brand', { brand: name.value })(); } }, h('label', { htmlFor: 'vname' }, 'Name on the video'), name, h('button', { type: 'submit' }, 'Change name')));
+  }
+  return h('div', { className: 'row', style: 'margin-top:18px' }, out);
+}
+function view(d) {
+  const { job, script: s } = d, busy = ['scripting', 'producing', 'posting'].includes(job.status);
+  const kids = [h('p', { className: 'muted' }, STATUS[job.status], job.demo ? ' · demo' : '', d.usage.total ? ` · about $${d.usage.total.toFixed(2)} spent` : ''), h('h2', {}, s?.title ?? job.question), s ? h('p', { className: 'muted' }, job.question) : null];
+  if (job.progress || busy) kids.push(h('p', { className: 'note', role: 'status' }, job.progress ?? 'Working in another window'));
+  if (job.error) kids.push(h('p', { className: 'note fail' }, job.error));
+  if (!editing) kids.push(buttons(d));
+  const side = h('div', {}), media = h('div', { className: 'media' });
+  if (job.actions.includes('rewrite') && !job.demo && !job.own && !editing) {
+    const box = h('textarea', { id: 'rewrite', placeholder: 'Make the hook about electricity bills' });
+    side.append(h('section', { style: 'margin-top:0' }, h('label', { htmlFor: 'rewrite' }, h('h3', {}, 'Ask for a rewrite')), box, h('button', { style: 'margin-top:8px', onclick: (e) => act('rewrite', { note: box.value })(e) }, 'Rewrite')));
+  }
+  if (d.version && !['scripting', 'script_review'].includes(job.status)) {
+    media.append(h('video', { controls: true, preload: 'metadata', playsInline: true, src: `/media/${job.id}/reel.mp4?v=${d.version}`, poster: `/media/${job.id}/cover.jpg?v=${d.coverVersion}` }));
+    if (job.actions.includes('cover')) {
+      const title = h('input', { id: 'ct', value: job.cover?.title ?? s.cover.title, maxLength: 40 });
+      media.append(h('div', { className: 'row', style: 'align-items:flex-end;flex-wrap:nowrap' }, h('img', { className: 'cover', style: 'max-width:110px', alt: 'Cover', src: `/media/${job.id}/cover.jpg?v=${d.coverVersion}` }), h('div', {}, h('label', { htmlFor: 'ct' }, 'Cover title'), title, h('div', { className: 'row', style: 'margin-top:8px' }, h('button', { onclick: (e) => act('cover', { title: title.value })(e) }, 'Update'), h('button', { onclick: act('cover', { style: 'next' }) }, 'Next style')))));
+    }
+  }
+  if (d.qc && !['scripting', 'script_review'].includes(job.status)) side.append(h('section', { style: 'margin-top:0' }, h('h3', {}, 'Quality check'), h('ul', { className: 'checks' }, d.qc.checks.map((c) => h('li', {}, h('span', { className: c.level }, { pass: 'OK', warn: 'Look', fail: 'Problem' }[c.level]), h('span', {}, c.name), h('span', {}, c.detail))))));
+  if (d.review) side.append(h('section', {}, h('h3', {}, d.review.skipped ? 'Not reviewed by a second AI' : `Review ${d.review.score}/10`), h('ul', {}, d.review.skipped ? h('li', { className: 'muted' }, d.review.skipped) : null, (d.review.problems ?? []).map((p) => h('li', {}, p)), d.review.edited ? h('li', { className: 'warn' }, 'You edited the script after this review') : null)));
+  if (s) side.append(scriptView(d));
+  if (s && !editing) side.append(h('section', {}, h('h3', {}, 'Facts'), h('ul', {}, s.facts.map((f) => h('li', {}, `${f.claim} `, h('small', { className: 'muted' }, `${f.confidence} confidence `), /^https?:/.test(f.source) ? h('a', { href: f.source, target: '_blank', rel: 'noreferrer' }, 'source') : null)))));
+  if (d.research && !editing) side.append(h('section', {}, h('details', {}, h('summary', {}, 'Research notes'), h('pre', {}, d.research))));
+  if (['ready_to_post', 'posted'].includes(job.status)) {
+    const copy = (name, text) => { const t = h('textarea', { readOnly: true, value: text, 'aria-label': name }); return h('div', { className: 'cap' }, h('div', { className: 'row' }, h('b', {}, name), h('button', { onclick: async () => { await navigator.clipboard.writeText(text); toast(`Copied ${name}`); } }, 'Copy')), t); };
+    side.prepend(h('section', { style: 'margin:0 0 28px' }, h('h3', {}, 'Posting pack'), h('p', { className: 'muted' }, `Files are in ${d.folder}/pack`), copy('YouTube title', s.title), Object.entries(d.captions).map(([k, v]) => copy(k, v))));
+    if (job.status === 'posted') { const v = h('input', { id: 'views', inputMode: 'numeric', value: job.views ?? '' }); side.prepend(h('section', { style: 'margin:0 0 28px' }, h('label', { htmlFor: 'views' }, h('h3', {}, 'Total views')), h('div', { className: 'row', style: 'flex-wrap:nowrap' }, v, h('button', { onclick: (e) => act('views', { views: v.value })(e) }, 'Save')))); }
+  }
+  kids.push(media.children.length ? h('div', { className: 'stage' }, media, side) : h('div', { style: 'max-width:760px;margin-top:22px' }, side));
+  return kids;
+}
+async function refresh() {
+  const st = await call('/api/state');
+  $('#name').textContent = st.channel.name; $('#handle').textContent = st.channel.handle; document.title = `${st.channel.name} · Content Factory`;
+  $('#cost').textContent = `$${st.usage.total.toFixed(2)} of $${st.usage.budget.toFixed(2)} this month · ${st.bank.unused} topics left`;
+  $('#jobs').replaceChildren(...(st.jobs.length ? st.jobs.map((j) => h('button', { className: `item ${WAITING.includes(j.status) ? 'you' : j.status}`, 'aria-current': String(j.id === current), onclick: () => open(j.id) }, h('b', {}, j.question), h('small', {}, j.progress ?? STATUS[j.status], j.demo ? ' · demo' : ''))) : [h('p', { className: 'muted' }, 'No reels yet. Run the demo to see one made without any API keys.')]));
+  if (!$('#ostyle').options.length) { STYLES = st.styles; SCENES = st.scenes; for (const s of ['#qstyle', '#ostyle']) $(s).replaceChildren(...styleOptions()); for (const s of ['#qname', '#oname']) $(s).value = st.channel.handle; }
+  HANDLE = st.channel.handle; if ($('#names').children.length !== st.names.length) $('#names').replaceChildren(...st.names.map((n) => h('option', { value: n })));
+  $('#dressRow').hidden = !st.writerReady;
+  $('#missing').hidden = !st.missing.length; $('#missing').textContent = `Your own topics cannot start yet: ${st.missing.join('; ')}. Add it to the .env file, then restart.`;
+  $('#setup').replaceChildren(...st.setup.map((x) => h('li', {}, h('span', { className: x.ok ? 'pass' : 'warn' }, x.ok ? 'Ready ' : 'Missing '), `${x.name} (${x.service})`)));
+  if (!st.jobs.some((j) => j.id === current)) current = st.jobs[0]?.id ?? '';
+  if (!current) return $('#main').replaceChildren(h('h2', {}, 'One question, one reel a day'), h('p', { className: 'muted' }, 'Write a question on the left, or run the demo.'));
+  const d = await call(`/api/jobs/${current}`), key = JSON.stringify(d);
+  // Redraw only on change, and never under someone who is typing or watching.
+  const typing = $('#main').contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (key === last || (last && (editing || typing) && JSON.parse(last).job.status === d.job.status)) return;
+  last = key; $('#main').replaceChildren(...view(d).filter(Boolean));
+}
+let down = false;
+const loop = async () => { try { await refresh(); down = false; } catch (e) { if (!down) toast('The dashboard has stopped responding. Check the terminal.'); down = true; } setTimeout(loop, 2000); };
+loop();
+</script>
+</body>
+</html>

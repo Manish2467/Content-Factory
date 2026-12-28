@@ -1,0 +1,4 @@
+- Narration is plain spoken English for viewers in Nepal who use English as a second language. Use common words, and explain any technical term the first time.
+- Short sentences someone would say out loud. Speak to the viewer as "you".
+- Write numbers the way they are normally written. The voice stage reads them aloud.
+- on_screen text and diagram labels are two to five words.

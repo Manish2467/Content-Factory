@@ -1,0 +1,47 @@
+{
+  "name": "content-factory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "demo": "node src/cli.js demo",
+    "dashboard": "node src/cli.js dashboard",
+    "bot": "node src/cli.js bot",
+    "start": "node src/cli.js start",
+    "script": "node src/cli.js script",
+    "reel": "node src/cli.js reel",
+    "render": "node src/cli.js render",
+    "broll": "node src/cli.js broll",
+    "qc": "node src/cli.js qc",
+    "pack": "node src/cli.js pack",
+    "validate": "node src/cli.js validate",
+    "doctor": "node src/cli.js doctor",
+    "autostart": "node src/cli.js autostart",
+    "studio": "node src/cli.js studio",
+    "test": "node --test",
+    "photos": "node src/cli.js photos",
+    "check": "node src/cli.js check",
+    "for-windows": "node src/cli.js for-windows",
+    "names": "node src/cli.js names",
+    "voices-for-windows": "node src/cli.js voices-for-windows"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@fontsource/mukta": "5.3.1",
+    "@iconify-json/fluent-emoji-flat": "1.2.6",
+    "@iconify-json/mdi": "1.2.3",
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "@tabler/icons": "3.61.0",
+    "ajv": "8.20.0",
+    "postprocessing": "6.39.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "three": "0.187.0"
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "question": "How does a QR payment know who to pay?",
+  "take": "QR आफैंमा पैसा हुँदैन, यो एउटा ठेगाना मात्र हो।",
+  "title": "QR payment ले कसलाई पैसा पठाउने भनेर कसरी थाहा पाउँछ?",
+  "look": 0,
+  "scenes": [
+    {
+      "beat": "hook",
+      "narration": "पसलको QR scan गर्नुभयो, अनि पैसा सिधै साहुजीको खातामा पुग्यो। तर त्यो कालो-सेतो चित्रभित्र पैसा त छँदै छैन!",
+      "on_screen": "No money inside",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "qrcode",
+          "cash-off"
+        ],
+        "labels": [
+          "QR code",
+          "No cash"
+        ]
+      }
+    },
+    {
+      "beat": "question",
+      "narration": "त्यसो भए phone ले कसरी थाहा पाउँछ, पैसा कसलाई पठाउने?",
+      "on_screen": "Who gets paid?",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "device-mobile",
+          "help-circle",
+          "building-store"
+        ],
+        "labels": [
+          "Phone",
+          "Who?",
+          "Shop"
+        ]
+      }
+    },
+    {
+      "beat": "answer",
+      "narration": "सजिलो भाषामा, QR भनेको ठेगाना लेखिएको चिट्ठी जस्तै हो। यसमा पसलको नाम, merchant ID र कुन network प्रयोग गर्ने भन्ने जानकारी हुन्छ।",
+      "on_screen": "A QR is an address",
+      "visual": {
+        "type": "diagram",
+        "style": "stack",
+        "items": [
+          "Shop name",
+          "Merchant ID",
+          "Payment network"
+        ]
+      }
+    },
+    {
+      "beat": "example",
+      "narration": "तपाईंले रु. 500 हालेर PIN थिचेपछि app ले bank लाई अनुरोध पठाउँछ। Network ले सही खाता चिन्छ, अनि दुवैलाई खबर आउँछ।",
+      "on_screen": "What happens next",
+      "visual": {
+        "type": "diagram",
+        "style": "flow",
+        "items": [
+          "Your app",
+          "Your bank",
+          "Network",
+          "Shop bank"
+        ]
+      }
+    },
+    {
+      "beat": "deeper",
+      "narration": "अझ रोचक कुरा, QR अलि च्यातिए पनि चल्न सक्छ। सबैभन्दा बलियो setting मा करिब 30% सम्म बिग्रिएको भाग गणितले फेरि बनाउँछ।",
+      "on_screen": "Up to 30% can be fixed",
+      "visual": {
+        "type": "diagram",
+        "style": "counter",
+        "from": 0,
+        "to": 30,
+        "suffix": "%",
+        "label": "damage it can repair"
+      }
+    },
+    {
+      "beat": "takeaway",
+      "narration": "त्यसैले QR होइन, screen मा देखिने नाम हेर्नुहोस्। कसैले पसलको QR माथि आफ्नै sticker टाँसेको हुन सक्छ।",
+      "on_screen": "Check the name first",
+      "visual": {
+        "type": "diagram",
+        "style": "steps",
+        "items": [
+          "Scan the QR",
+          "Read the name",
+          "Then enter PIN"
+        ]
+      }
+    },
+    {
+      "beat": "action",
+      "narration": "अर्को पटक pay गर्नुअघि नाम जाँच्नुहुन्छ? Comment मा भन्नुहोस्, अनि यस्तै कुरा बुझ्न follow गर्नुहोस्।",
+      "on_screen": "Do you check?",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "message-circle",
+          "user-plus"
+        ],
+        "labels": [
+          "Comment",
+          "Follow"
+        ]
+      }
+    }
+  ],
+  "cover": {
+    "title": "QR भित्र पैसा हुन्छ?",
+    "subtitle": "How QR payments really work",
+    "icon": "qrcode"
+  },
+  "captions": {
+    "youtube": "QR scan गर्दा पैसा कसरी सही मान्छेकोमा पुग्छ? एक मिनेटमा बुझौं।",
+    "tiktok": "QR भित्र पैसा हुँदैन! त्यसो भए के हुन्छ? 👀",
+    "facebook": "पसलमा QR scan गर्नुहुन्छ? पैसा पठाउनुअघि एउटा कुरा सधैं जाँच्नुहोस्।",
+    "instagram": "QR payment ले कसलाई पैसा पठाउने भनेर कसरी थाहा पाउँछ? Save गर्नुहोस्, काम लाग्छ।"
+  },
+  "hashtags": [
+    "#QRPayment",
+    "#TechNepali",
+    "#DigitalNepal"
+  ],
+  "facts": [
+    {
+      "claim": "Merchant payment QR codes carry data such as merchant name, merchant account information and network identifiers.",
+      "confidence": "high",
+      "source": "https://www.emvco.com/emv-technologies/qr-codes/"
+    },
+    {
+      "claim": "QR error correction level H can restore about 30% of codewords.",
+      "confidence": "high",
+      "source": "https://www.qrcode.com/en/about/error_correction.html"
+    }
+  ]
+}

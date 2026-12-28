@@ -1,0 +1,26 @@
+node_modules/
+output/
+secrets/
+.state/
+.cache/
+.env
+*.log
+.DS_Store
+pictures/
+tools/bin/
+Content-Factory-Windows.zip
+windows-check.txt
+Content-Factory-Voices-PRIVATE.zip
+# big or private: never on GitHub
+*.zip
+previous videos/
+style-samples/
+voice demo/
+/*.mp4
+/*.mp3
+/*.wav
+__pycache__/
+*.pyc
+.env.*
+!.env.example
+.claude/
