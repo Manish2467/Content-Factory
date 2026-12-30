@@ -9,6 +9,7 @@ import { findPauses, parseSubtitles } from './align.js';
 import { OWN_MAX_CHARS } from './own.js';
 import { canListen, hear } from './listen.js';
 import { plainEnv, pythonIn, windows } from './platform.js';
+import { voiceEnv } from './graphics.js';
 import { brief, briefly, direction, feelingAt, NOTE, toneOf } from './tones.js';
 
 const root = () => env('VOICE_DIR', at('.cache/voice'));
@@ -233,11 +234,11 @@ process.on('exit', () => child?.kill());
 
 export const voiceProgram = () => ({ root: root(), python: python() });
 /** Speaks the parts into a sound file. `started` gets the running program, so that it can be stopped. */
-export function say(parts, wav, { started = () => {}, onPart = () => {}, seed = randomInt(1, 1_000_000) } = {}) {
+export function say(parts, wav, { started = () => {}, onPart = () => {}, onChip = () => {}, seed = randomInt(1, 1_000_000) } = {}) {
   return new Promise((ok, no) => {
     let err = '', line = '';
-    const c = spawn(python(), [at('speech/speak.py')], { stdio: ['pipe', 'pipe', 'pipe'], env: plainEnv(), windowsHide: true }); let late; const wait = () => { clearTimeout(late); late = setTimeout(() => c.kill(), 1_200_000); }; wait(); started(c); // 20 minutes for one part: a computer without a graphics card is slow, but not stuck
-    c.stdout.on('data', (d) => { wait(); line += d; for (let e; (e = line.indexOf('\n')) >= 0; line = line.slice(e + 1)) { const m = /^part (\d+)(?: ([\d.]+) ([\d.]+))?/.exec(line); if (m) onPart(Number(m[1]), m[2] && Number(m[2]), m[3] && Number(m[3])); } line = line.slice(-4000); });
+    const c = spawn(python(), [at('speech/speak.py')], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...plainEnv(), ...voiceEnv() }, windowsHide: true }); let late; const wait = () => { clearTimeout(late); late = setTimeout(() => c.kill(), 1_200_000); }; wait(); started(c); // 20 minutes for one part: a computer without a graphics card is slow, but not stuck
+    c.stdout.on('data', (d) => { wait(); line += d; for (let e; (e = line.indexOf('\n')) >= 0; line = line.slice(e + 1)) { const chip = /^on (.+)/.exec(line); if (chip) onChip(chip[1].trim()); const m = /^part (\d+)(?: ([\d.]+) ([\d.]+))?/.exec(line); if (m) onPart(Number(m[1]), m[2] && Number(m[2]), m[3] && Number(m[3])); } line = line.slice(-4000); });
     c.stderr.on('data', (d) => (err = (err + d).slice(-3000)));
     c.stdin.on('error', () => {});
     c.on('error', (e) => { clearTimeout(late); no(e); });

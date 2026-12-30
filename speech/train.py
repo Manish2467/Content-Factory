@@ -21,13 +21,14 @@ def wait_for_stop():
 
 threading.Thread(target=wait_for_stop, daemon=True).start()
 import clone, librosa, torch
+from device import pick
 from f5_tts.api import F5TTS
 from torch.nn.utils.rnn import pad_sequence
 
 if hasattr(os, "nice"):
     os.nice(5)  # making a video or a voice meanwhile comes first
 SR, HOP = 24000, 256
-device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
+device = pick(torch, 4)
 RATE = float(os.environ.get("CF_TRAIN_RATE", 1e-5))
 WARM, LOOKS, PATIENCE = 40, 20, 6
 say = lambda **x: print(json.dumps(x), flush=True)
@@ -41,6 +42,9 @@ def keep(what, name):
 
 def memory():
     try:
+        if device == "cuda":  # the card's own memory counts: 24 GB, 10 GB or a small one
+            card = torch.cuda.get_device_properties(0).total_memory / 1e9
+            return card if card < 22 else 32
         return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
     except (AttributeError, ValueError, OSError):
         return 16
@@ -54,7 +58,7 @@ with torch.no_grad():
         clips.append((model.mel_spec(w).permute(0, 2, 1)[0], clone.to_model_text(c["text"], "chars"), c["held"]))
 learn, held = [c for c in clips if not c[2]], [c for c in clips if c[2]]
 seconds = sum(len(c[0]) for c in learn) * HOP / SR
-AT_ONCE = float(os.environ.get("CF_TRAIN_AT_ONCE", 30 if memory() > 20 else 14))  # seconds of speech in one step
+AT_ONCE = float(os.environ.get("CF_TRAIN_AT_ONCE", 30 if memory() > 20 else 14 if memory() > 9 else 8))  # seconds of speech in one step
 steps = int(os.environ.get("CF_TRAIN_STEPS", max(500, min(4000, seconds * 50 / AT_ONCE))))
 every = max(10, steps // LOOKS)
 

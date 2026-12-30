@@ -27,7 +27,7 @@ Then open http://localhost:4173.
 
 ## On a Windows computer
 
-`npm run for-windows` makes `Content-Factory-Windows.zip`, a clean copy without your keys, videos, pictures or voices. Send that file. `npm run voices-for-windows` makes a second, **private** file with the free voice and your own trained voices, for **Make a voice** on Windows (`windows\Voice.cmd`). On Windows, unzip the first one, open `windows\Setup.cmd`, then `windows\Check.cmd`, then `windows\Start.cmd`. `windows\README.txt` explains the rest and what differs from the Mac. This has not been tried on a real Windows computer yet.
+`npm run for-windows` makes `Content-Factory-Windows.zip`, a clean copy without your keys, videos, pictures or voices. Send that file. `npm run voices-for-windows` makes a second, **private** file with the free voice and your own trained voices, for **Make a voice** on Windows (`windows\Voice.cmd`). On Windows, unzip the first one, open `windows\Setup.cmd`, then `windows\Check.cmd`, then `windows\Start.cmd`. `windows\README.txt` explains the rest and what differs from the Mac. A graphics card is used by itself: any card draws the videos, and an NVIDIA card also saves them and makes voices. `windows\Check.cmd` shows what it does, and the processor takes over when a card cannot do something. This has not been tried on a real Windows computer yet.
 
 `npm run check` makes two very short test videos to show that a computer can.
 

@@ -140,6 +140,7 @@ let R; // made on first use
 function studio() {
   if (R) return R;
   const gl = new THREE.WebGLRenderer({ antialias: false, stencil: false, powerPreference: 'high-performance' });
+  const info = gl.getContext().getExtension('WEBGL_debug_renderer_info'); if (info) console.info(`drawn by ${gl.getContext().getParameter(info.UNMASKED_RENDERER_WEBGL)}`); // read by src/graphics.js
   gl.setPixelRatio(1); gl.toneMapping = THREE.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 9 / 16, 0.2, 1500); cam.layers.enable(NOINK);
   const skyMat = new THREE.ShaderMaterial({

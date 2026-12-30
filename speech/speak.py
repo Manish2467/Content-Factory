@@ -18,12 +18,15 @@ if sys.platform == "win32":  # there torchaudio needs ffmpeg as loose .dll files
         return torch.from_numpy(w.T.copy()), rate
     torchaudio.load = load
 from f5_tts.api import F5TTS
+from device import pick
 from airy import breath, hum, whisper
 from lively import lively
 
 SR = 24000
 clone.patch_f5_chunker()
-tts = F5TTS(model="F5TTS_Base", ckpt_file=f"{root}/model/podvoices_ema.pt", vocab_file=f"{root}/model/vocab.txt", device="mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
+device = pick(torch)
+tts = F5TTS(model="F5TTS_Base", ckpt_file=f"{root}/model/podvoices_ema.pt", vocab_file=f"{root}/model/vocab.txt", device=device)
+print("on", torch.cuda.get_device_name() if device == "cuda" else device, flush=True)
 tts.ema_model.float()
 
 
@@ -49,6 +52,19 @@ def use(model):
         loaded[model] = torch.load(model, map_location="cpu", weights_only=True)
     tts.ema_model.load_state_dict(loaded[model], strict=False)
     now = model
+
+
+def speak(**what):
+    """When the card runs out of memory, the processor finishes the work."""
+    try:
+        return tts.infer(**what)
+    except torch.cuda.OutOfMemoryError:
+        pass
+    tts.device = "cpu"
+    tts.ema_model.to("cpu"); tts.vocoder.to("cpu")
+    torch.cuda.empty_cache()
+    print("on cpu", flush=True)
+    return tts.infer(**what)
 
 
 stirred, tmp = {}, tempfile.TemporaryDirectory()
@@ -77,8 +93,8 @@ for n, p in enumerate(plan["parts"], 1):
         ref = sample(p)
         use(p.get("model"))
         clone.set_pace(ref_text, ref)
-        w, sr, _ = tts.infer(ref_file=ref, ref_text=ref_text, gen_text=text, nfe_step=16, seed=plan["seed"] + n,
-                             speed=clone.speed_for(text, p["speed"]) / p.get("pitch", 1), show_info=lambda *_: None)
+        w, sr, _ = speak(ref_file=ref, ref_text=ref_text, gen_text=text, nfe_step=16, seed=plan["seed"] + n,
+                         speed=clone.speed_for(text, p["speed"]) / p.get("pitch", 1), show_info=lambda *_: None)
         w = np.nan_to_num(np.asarray(w, dtype=np.float32))
         if sr != SR:
             w = librosa.resample(w, orig_sr=sr, target_sr=SR)

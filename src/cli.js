@@ -106,11 +106,27 @@ const COMMANDS = {
     line(canListen(), 'Speech to text', canListen() ? '' : 'paste the words yourself, or see the guide');
     line(process.platform === 'darwin', 'Recognising pictures', process.platform === 'darwin' ? '' : 'pictures are matched by file and folder name');
     line(canSpeak(), 'Make a voice', canSpeak() ? '' : win ? 'open windows\\Voice.cmd' : 'not installed');
+    if (win) await this.graphics();
     console.log('\nOnly for AI topics, ElevenLabs and posting');
     line(await there('cloudflared', '--version'), 'cloudflared', 'Instagram posting');
     for (const [k, why] of [['GEMINI_API_KEY', 'script writing'], ['OPENAI_API_KEY', 'second review'], ['ANTHROPIC_API_KEY', env('CLAUDE_PROVIDER') === 'claude-code' ? 'not needed, using Claude Code' : 'research'], ['ELEVENLABS_VOICE_ID', 'voice'], ['PIXABAY_API_KEY', 'stock clips'], ['TELEGRAM_BOT_TOKEN', 'phone control']]) line(env(k), k, why);
     if (env('ELEVENLABS_API_KEY')) await (await import('./tts.js')).voiceCredits().then((c) => line(true, 'ElevenLabs credits', `${(c.limit - c.used).toLocaleString()} of ${c.limit.toLocaleString()} left`), (e) => line(false, 'ElevenLabs', e.message));
     else line(false, 'ELEVENLABS_API_KEY', 'voice');
+  },
+  /** Windows: which graphics card there is and what it does. Also lets a laptop with two cards use the strong one. */
+  async graphics() {
+    const { allowed, cards, preferStrongCard, savesVideo } = await import('./graphics.js'), { canSpeak, voiceProgram } = await import('./speech.js');
+    const all = await cards(), nvidia = all.some((x) => /nvidia/i.test(x)), say = (ok, name, info) => console.log(`${ok ? 'OK      ' : 'not set '} ${name}: ${info}`);
+    console.log('\nGraphics card');
+    if (!all.length) return say(false, 'Graphics card', allowed() ? 'none found, so the processor does everything' : 'switched off in .env');
+    say(true, 'Draws the videos', all.join(' + '));
+    const saves = await savesVideo(); say(saves, 'Saves the videos', saves ? 'NVIDIA' : nvidia ? 'the processor. Updating the NVIDIA driver may help' : 'the processor (this needs an NVIDIA card)');
+    if (canSpeak()) {
+      const voice = nvidia && await run(voiceProgram().python, ['-c', 'import sys, torch; sys.path.insert(0, "speech"); from device import pick; print(pick(torch))'], { cwd: at(), timeout: 120_000 }).then((r) => /cuda/.test(r.stdout), () => false);
+      say(voice, 'Makes voices', voice ? 'NVIDIA' : nvidia ? 'the processor. Open windows\\Voice.cmd again to use the card' : 'the processor (this needs an NVIDIA card)');
+    }
+    const browser = all.length > 1 && process.platform === 'win32' ? await import('@remotion/renderer').then((r) => r.ensureBrowser({ logLevel: 'error' })).then((b) => b?.path, () => null) : null;
+    if (browser && await preferStrongCard(browser)) console.log('         Two cards: Windows is set to draw the videos on the stronger one (Settings > Display > Graphics).');
   },
   /** Makes two very short silent videos in a temporary folder, to show that this computer can. */
   async check() {
@@ -131,6 +147,7 @@ const COMMANDS = {
           console.log(`OK       ${name}: ${long.toFixed(1)} s long, made in ${Math.round((Date.now() - began) / 1000)} s`);
         } catch (e) { console.log(`PROBLEM  ${name}: ${e.stack ?? e.message}`); process.exitCode = 1; }
       }
+      const { drawn } = await import('./graphics.js'); if (drawn.by) console.log(`3D was drawn by ${drawn.by}`);
     } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
   },
   async 'for-windows'() { console.log(`Made ${await (await import('./windows-copy.js')).windowsCopy()}\nSend this file. On Windows: unzip it, then open windows\\Setup.cmd.`); },

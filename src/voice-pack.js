@@ -78,7 +78,8 @@ export async function setUpVoice({ log = console.log } = {}) {
   fs.rmSync(voiceReady(), { force: true });
   if (!fs.existsSync(python)) await show(py, ['-m', 'venv', path.join(root, 'env')]);
   const pip = (...a) => show(python, ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-deps', ...a]);
-  await pip('torch==2.16.0', ...(card ? ['--index-url', 'https://download.pytorch.org/whl/cu132'] : []));
+  // The name with +cu132 matters: without it, pip keeps an ordinary torch that is already there and the card stays unused.
+  await pip(...(card ? ['torch==2.16.0+cu132', '--index-url', 'https://download.pytorch.org/whl/cu132'] : ['torch==2.16.0']));
   await pip('-r', at('windows', 'voice-parts.txt'));
   await run(python, ['-c', 'import librosa, soundfile, torch, f5_tts'], { timeout: 600_000 });
   fs.writeFileSync(voiceReady(), 'Every part behind Make a voice is installed.\n');
@@ -91,9 +92,9 @@ export async function tryVoice(log = console.log) {
   const { planSpeech, voiceOf } = await import('./speech.js'), last = listVoices().at(-1), wav = path.join(os.tmpdir(), `cf-voice-${process.pid}.wav`);
   if (!last) throw new Error('There is no voice yet. Open the app, press Make a voice and add one.');
   try {
-    const began = Date.now(); await say(planSpeech('नमस्ते साथीहरू, यो मेरो आवाजको परीक्षण हो।', voiceOf(last.id)).parts, wav);
+    const began = Date.now(); let chip = 'cpu'; await say(planSpeech('नमस्ते साथीहरू, यो मेरो आवाजको परीक्षण हो।', voiceOf(last.id)).parts, wav, { onChip: (x) => (chip = x) });
     const seconds = await duration(wav), took = (Date.now() - began) / 1000;
-    log(`OK  ${last.name}: ${seconds.toFixed(1)} seconds of speech, made in ${took.toFixed(0)} seconds`);
-    return { name: last.name, seconds, took };
+    log(`OK  ${last.name}: ${seconds.toFixed(1)} seconds of speech, made in ${took.toFixed(0)} seconds on ${chip === 'cpu' ? 'the processor' : chip}`);
+    return { name: last.name, seconds, took, chip };
   } finally { fs.rmSync(wav, { force: true }); }
 }

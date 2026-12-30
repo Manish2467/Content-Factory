@@ -9,6 +9,7 @@ import { readJSON, run, writeJSON } from './util.js';
 import { findPauses } from './align.js';
 import { canListen, far, read, sound } from './listen.js';
 import { plainEnv } from './platform.js';
+import { voiceEnv } from './graphics.js';
 import { canSpeak, keepTrained, listVoices, planSpeech, say, voiceProgram } from './speech.js';
 import { LINES } from './reading-lines.js';
 
@@ -198,7 +199,7 @@ export function stopTraining(id) { person(id); if (work?.id !== id || work.over)
 function trainer(w, dir, clips) {
   const { root: voice, python } = voiceProgram();
   return new Promise((ok, no) => {
-    let err = '', line = '', last = null; const c = w.child = spawn(python, [at('speech/train.py')], { stdio: ['pipe', 'pipe', 'pipe'], env: plainEnv(), windowsHide: true });
+    let err = '', line = '', last = null; const c = w.child = spawn(python, [at('speech/train.py')], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...plainEnv(), ...voiceEnv() }, windowsHide: true });
     c.stdout.on('data', (d) => { line += d; for (let e; (e = line.indexOf('\n')) >= 0; line = line.slice(e + 1)) { let m; try { m = JSON.parse(line.slice(0, e)); } catch { continue; } if (m.end) last = m; else if (!w.stopped) w.now = { ...w.now, stage: 'train', ...m }; } });
     c.stderr.on('data', (d) => (err = (err + d).slice(-3000))); c.stdin.on('error', () => {}); c.on('error', no);
     c.on('close', (code) => { w.child = null; if (last) ok(last); else no(new Error(/out of memory/i.test(err) ? 'The computer ran out of memory. Close other programs, then press Continue.' : `The training stopped: ${err.trim().split('\n').at(-1)?.slice(0, 200) || 'the program closed'}`)); });
