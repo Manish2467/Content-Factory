@@ -34,7 +34,7 @@ test('the look of the words is chosen on the phone and remembered', async () => 
   await say(script); assert.match(said().text, /Punch/, 'the last look is kept'); await tap(/How the words look/); await tap(/own/); assert.doesNotMatch(said().text, /Punch/); await tap(/Cancel/);
 });
 test('what cannot be made is said at once', async () => {
-  await say('Hello friends. This is an English script.'); assert.match(said().text, /speaks Nepali/); await say('नमस्ते'); assert.match(said().text, /too short/); await say('How does it work?'); assert.match(said().text, /Send me the script/); assert.equal(listJobs().length, 2);
+  await say('Привет, друзья. Это сценарий для видео.'); assert.match(said().text, /Nepali and English/); await say('नमस्ते'); assert.match(said().text, /too short/); await say('How does it work?'); assert.match(said().text, /Send me the script/); assert.equal(listJobs().length, 2);
   await handle({ callback_query: { id: '1', data: 'd:zz:style=stick', message: { chat, message_id: 7 } } }); assert.match(said().text, /used already/);
   const before = calls.length; await handle({ message: { chat: { id: 99 }, text: script } }); assert.equal(calls.length, before, 'a stranger gets nothing');
 });

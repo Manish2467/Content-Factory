@@ -222,7 +222,7 @@ async function onText(text, messageId) {
   const [, cmd, rest = ''] = /^\/(\w+)(?:@\w+)?\s*([\s\S]*)$/.exec(text) ?? [null, null, text];
   if (!cmd) {
     if (isScript(text) || (!writerReady() && /[\u0900-\u097f]/.test(text))) return newDraft(text);
-    if (!writerReady()) return send('Send me the script for your video, in Nepali. I will ask which style you want and send back the finished video.');
+    if (!writerReady()) return send('Send me the script for your video, in Nepali or English. I will ask which style you want and send back the finished video.');
     if (text.trim().length < 5) return send('Type a full question, or /help.');
     return start({ question: text }) && send('On it. I will send the script soon.');
   }

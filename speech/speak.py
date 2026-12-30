@@ -1,8 +1,8 @@
-"""Speaks Nepali text with the Swar model (Naamche Labs, weights CC BY-SA 4.0). Started by src/speech.js.
+"""Speaks Nepali and English text with the Swar model (Naamche Labs, weights CC BY-SA 4.0). Started by src/speech.js.
 
 Reads one JSON plan from stdin: {root, seed, out, parts: [{text, ref, refText, speed, db, gap, pitch, lively: [wide, up], fx, model}, {sound, gap}, {make, say, gap}]}
 and prints "part <n> <start> <end>" after each one, in seconds. `gap` is the silence, in seconds, after a part."""
-import json, os, sys, tempfile
+import gzip, json, os, sys, tempfile
 
 plan = json.loads(sys.stdin.buffer.read().decode("utf-8"))
 root = plan["root"]
@@ -10,6 +10,12 @@ os.environ.update(HF_HOME=os.path.join(root, "hf"), HF_HUB_OFFLINE="1", HF_HUB_D
 sys.path[:0] = [os.path.join(root, "src", "swar"), os.path.join(root, "src", "swar", "pipeline")]
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import clone, librosa, numpy as np, soundfile as sf, torch
+from frontend import english
+# How English words sound (CMU Pronouncing Dictionary). Without it they are read letter by letter, as if they were Nepali.
+sounds = os.path.join(os.path.dirname(os.path.abspath(__file__)), "words", "cmudict.dict.gz")
+if os.path.exists(sounds):
+    with gzip.open(sounds, "rt", encoding="utf-8") as f:
+        english._CMU = {w: ph for w, *ph in (line.split("#")[0].split() for line in f if line.strip()) if "(" not in w}
 if sys.platform == "win32":  # there torchaudio needs ffmpeg as loose .dll files; every sample is a WAV, so read it directly
     import torchaudio
 

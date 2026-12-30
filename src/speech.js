@@ -1,4 +1,4 @@
-// Free Nepali speech, made on this computer with the Swar voice model. Nothing is sent away.
+// Free Nepali and English speech, made on this computer with the Swar voice model. Nothing is sent away.
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomBytes, randomInt } from 'node:crypto';
@@ -10,6 +10,7 @@ import { OWN_MAX_CHARS } from './own.js';
 import { canListen, hear } from './listen.js';
 import { plainEnv, pythonIn, windows } from './platform.js';
 import { voiceEnv } from './graphics.js';
+import { englishLine, readEnglish, unreadable } from './read-english.js';
 import { brief, briefly, direction, feelingAt, NOTE, toneOf } from './tones.js';
 
 const root = () => env('VOICE_DIR', at('.cache/voice'));
@@ -53,9 +54,10 @@ const sayable = (t) => t.replace(/\*\*|__|`/g, '').replace(/^\s*(?:#{1,6}|[*•]
 /** What to say, how, and with how much silence after it. A direction holds until the line ends. An instruction (a long note,
  * or a note on a line of its own) holds for everything below it, until the next one or [normal] on its own line.
  * @returns {{parts, notes}} notes: directions this voice could not follow */
-export function planSpeech(text, voice, { any = false, style } = {}) {
+export function planSpeech(text, voice, { style } = {}) {
   const how = Object.hasOwn(STYLES, style ?? '') ? STYLES[style] : null;
-  const cues = parseSubtitles(text), parts = [], notes = new Set(); let used = false;
+  const cues = parseSubtitles(text), parts = [], notes = new Set(), written = String(text ?? '').replace(/\[[^\]]*\]/g, ' ');
+  if (unreadable(written)) throw new Error('The free voices speak Nepali and English. Write the script in one of them, or in both.');
   const oneLine = (t) => t.replace(new RegExp(NOTE.source, 'g'), (m) => m.replace(/\s+/g, ' ')), lines = (cues ? [cues.map((c) => c.text).join(' ')] : oneLine(String(text ?? '')).split(/\n/));
   let told = null; const under = new Map(); // the instruction in force, and the sentences said under each
   const wait = (s) => { if (parts.length) parts.at(-1).gap = Math.max(parts.at(-1).gap, s); };
@@ -72,6 +74,7 @@ export function planSpeech(text, voice, { any = false, style } = {}) {
     const l = line.replace(/\[[^\]]*\]|\s*(?:\.{3,}|…)/g, (m) => (m.startsWith('[') ? m : ', [pause 0.35s] ')); // three dots: the speaker trails off
     const alone = /^\s*["“”']?\[[^\]]*\]["“”']?\s*$/.test(l);
     if (!l.trim()) { wait(0.6); continue; }
+    const english = englishLine(line.replace(/\[[^\]]*\]/g, ' '), written);
     const plainly = () => ({ speed: told?.speed ?? 1, db: told?.db ?? 0, mood: 'normal', by: told }); let now = plainly();
     l.split(NOTE).forEach((bit, i) => {
       if (i % 2) {
@@ -93,8 +96,7 @@ export function planSpeech(text, voice, { any = false, style } = {}) {
         if (d.db) now.db = d.db;
         return;
       }
-      const say = sayable(bit); if (!/[\p{L}\p{N}]/u.test(say)) return;
-      if (/[\u0900-\u097f]/.test(say)) used = true;
+      const say = sayable(english ? readEnglish(bit) : bit); if (!/[\p{L}\p{N}]/u.test(say)) return;
       const by = now.by, state = { ...now };
       for (const c of how || by || (toneOf(now.mood) && !clipOf(now.mood)) ? sentences(say).flatMap((x) => chunks(x)) : chunks(say)) {
         const part = { text: c }; parts.push(part); part.gap = (how || by ? breath(c) : after(c)) + (by?.rest ? 0.15 : 0);
@@ -106,7 +108,6 @@ export function planSpeech(text, voice, { any = false, style } = {}) {
   for (const [b, list] of under) list.forEach(([part, state], k) => { const f = feelingAt(b, part.text, k, list.length); shape(part, { ...state, mood: f.soft && voice.clips.happy ? f.mood.replace('excited', 'happy') : f.mood, much: f.soft ? 0.6 : b.much }); }); // excited, but like talking: the smiling recording
   const spoken = parts.filter((p) => p.text);
   if (!spoken.length) throw new Error('Write the script first');
-  if (!used && !any) throw new Error('The free voice speaks Nepali. Write the script in Nepali letters; English words in between are fine.');
   if (spoken.reduce((n, p) => n + p.text.length, 0) > OWN_MAX_CHARS) throw new Error(`Keep the script under ${OWN_MAX_CHARS} characters (about three minutes)`);
   parts.at(-1).gap = Math.min(parts.at(-1).gap, 0.3);
   return { parts, notes: [...notes] };
@@ -200,10 +201,9 @@ export function checkSpeech({ text, voice: id, style = STYLE } = {}) {
 export function startStory(lines) {
   if (!canSpeak()) throw new Error('The free voices are not installed on this computer');
   if (task && !task.done) throw new Error('Another voice is being made. Wait for it, or stop it.');
-  if (!lines.some((l) => /[\u0900-\u097f]/.test(l.text))) throw new Error('The free voices speak Nepali. Write what is said in Nepali letters, or use your own recording.');
   const all = allVoices(), parts = [], notes = new Set();
   lines.forEach((l, i) => {
-    const voice = all.find((v) => v.id === l.voice) ?? all[0], p = planSpeech(l.text, voice, { any: true });
+    const voice = all.find((v) => v.id === l.voice) ?? all[0], p = planSpeech(l.text, voice);
     p.notes.forEach((x) => notes.add(x)); p.parts.at(-1).gap = i < lines.length - 1 ? 0.42 : 0.3; parts.push(...p.parts.map((x) => ({ ...x, line: i, ...(l.pitch && l.pitch !== 1 && x.text && { pitch: l.pitch }) })));
   });
   return begin({ parts, notes: [...notes] });

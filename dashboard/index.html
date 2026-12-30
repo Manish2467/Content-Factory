@@ -1302,7 +1302,7 @@ function drawTale() {
     fill(voices, state.canSpeak ? h('div', { className: 'seg', role: 'group', 'aria-label': 'Who speaks', style: 'justify-self:start' }, [[false, 'Voices from the app'], [true, 'My own recording']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(own === k), onclick: () => { tale.own = k; drawVoices(); } }, t))) : null,
       own ? h('div', { className: 'row' }, h('label', { className: 'file' }, say, file), h('span', { className: 'muted' }, tale.audio ? `${tale.audio.name}, ${mmss(tale.audio.seconds)}` : 'One recording of the whole story, in the same order as you wrote it. Up to 3 minutes.'))
         : h('div', { className: 'voicegrid' }, people.map((c) => voiceRow(c.name, c.voice, async (v) => { await call('/api/characters', { ...c, voice: v }); c.voice = v; })), used.includes('Narrator') ? voiceRow('Narrator', tale.narrator, (v) => { tale.narrator = v; }) : null),
-      own ? null : h('p', { className: 'muted' }, 'The voices speak Nepali and are free. Write what is said in Nepali letters.')); };
+      own ? null : h('p', { className: 'muted' }, 'The voices speak Nepali and English, and are free.')); };
   const title = h('input', { id: 'taleTitle', value: tale.title, maxLength: 100, placeholder: 'Hajurba and the ginger tea', oninput: () => { tale.title = title.value; keepTale(); } });
   const write2 = writer({ text: tale.text, onchange: (t, r) => { tale.text = t; keepTale(); if (r) { const names = [...new Set(r.lines.map((l) => l.name))]; if (names.join() !== used.join()) { used = names; drawVoices(); } } } });
   go2.onclick = tryIt(async () => {

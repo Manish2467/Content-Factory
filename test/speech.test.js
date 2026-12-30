@@ -53,7 +53,7 @@ test('long text is cut into short pieces and no word is lost', () => {
   assert.ok(s.chunks('शब्द '.repeat(80)).every((c) => c.length <= 110));
 });
 test('what cannot be spoken is refused in plain words', () => {
-  assert.throws(() => s.planSpeech('[pause] 😂', voice), /Write the script/); assert.throws(() => s.planSpeech('Hello there', voice), /Nepali/); assert.throws(() => s.planSpeech('नमस्ते साथी। '.repeat(400), voice), /3000/);
+  assert.throws(() => s.planSpeech('[pause] 😂', voice), /Write the script/); assert.throws(() => s.planSpeech('你好，朋友', voice), /Nepali and English/); assert.throws(() => s.planSpeech('Привет, друзья', voice), /Nepali and English/); assert.throws(() => s.planSpeech('नमस्ते साथी। '.repeat(400), voice), /3000/);
   assert.doesNotThrow(() => s.planSpeech('आफ्नो OTP नदिनुहोस् 😂', voice)); assert.equal(s.canSpeak(), false); assert.deepEqual(s.listVoices(), []); assert.throws(() => s.startSpeech({ text: 'नमस्ते', voice: 'maya' }), /not installed/);
 });
 test('a voice needs permission, a normal recording and its words', async () => {
@@ -83,4 +83,19 @@ test('a long instruction sets the tone for the whole script and is never spoken 
   const mix = s.planSpeech('[sad]\nएक कुरा। [excited] दुई कुरा।\nतीन कुरा।\n[normal]\nचार कुरा।', own).parts; assert.deepEqual(mix.map((p) => p.ref), ['sad', 'excited', 'sad', 'normal'], 'a short note changes its own line only');
   const odd = s.planSpeech(`[Use a deep male American accent. Sound like a robot.]\n${script}`, own); assert.match(odd.notes[0], /was not spoken/); assert.ok(odd.parts.every((p) => p.ref === 'normal'));
   assert.deepEqual(brief('Do not sound sad or tired. Sound confident, crystal clear.').moods, ['confident']); assert.equal(brief('Start calm and end excited').end, 'excited'); assert.equal(brief('Encouraging, no danger').moods.join(), 'hopeful');
+});
+test('an English script is spoken, with its numbers in English; Nepali lines keep Nepali numbers', () => {
+  const said = (t) => s.planSpeech(t, voice).parts.filter((p) => p.text).map((p) => p.text).join(' ');
+  assert.equal(said('[excited] We have 25 students in 2026, and 50% off!'), 'We have twenty five students in twenty twenty six, and fifty percent off!');
+  assert.equal(said('हामीसँग 25 विद्यार्थी छन्।\nCall us on 9801234567 today please.'), 'हामीसँग 25 विद्यार्थी छन्। Call us on nine eight zero one two, three four five six seven today please.');
+  assert.match(said('यो सुन्नुहोस्।\nIELTS 25'), /IELTS 25$/, 'a name between Nepali lines stays as it is');
+});
+test('English signs are read as a person would', async () => {
+  const { readEnglish: r } = await import('../src/read-english.js');
+  for (const [a, b] of [['Rs. 1,500 or $20', 'one thousand five hundred rupees or twenty dollars'], ['at 10:30 AM, 9:00 and 7:05 pm.', "at ten thirty AM, nine o'clock and seven oh five PM."], ['the 21st, 3rd and 20th', 'the twenty first, third and twentieth'],
+    ['Dr. Sharma & no. 5', 'Doctor Sharma and number five'], ['2-3 kg, 1 km', 'two to three kilograms, one kilometer'], ['3.5 hours in 1905, 2005 and the 1990s', 'three point five hours in nineteen oh five, two thousand and five and the nineteen nineties'], ['$2 million', 'two million dollars'], ['It is nice.', 'It is nice.']]) assert.equal(r(a), b);
+});
+test('the list of how English words sound is there, with its licence, and the speaking program uses it', async () => {
+  const { gunzipSync } = await import('node:zlib'), { at } = await import('../src/config.js'), words = gunzipSync(fs.readFileSync(at('speech/words/cmudict.dict.gz'))).toString();
+  assert.match(words, /^language L AE1 NG G W AH0 JH$/m); assert.match(fs.readFileSync(at('speech/words/cmudict.LICENSE'), 'utf8'), /Carnegie Mellon/); assert.match(fs.readFileSync(at('speech/speak.py'), 'utf8'), /"words", "cmudict\.dict\.gz"/);
 });
